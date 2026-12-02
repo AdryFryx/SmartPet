@@ -118,6 +118,7 @@ class FoodActivity : AppCompatActivity() {
     private fun setupListeners() {
 
         btnQuickFood.setOnClickListener {
+            ActivatorActivity.bleManager?.sendCommand("DISPENSAR_COMIDA")
             val maxCap =
                 if (currentData.foodMaxCapacityGrams > 0)
                     currentData.foodMaxCapacityGrams
@@ -156,6 +157,7 @@ class FoodActivity : AppCompatActivity() {
         }
 
         btnQuickWater.setOnClickListener {
+            ActivatorActivity.bleManager?.sendCommand("DISPENSAR_AGUA")
             val maxCap = 1000.0
             val dose = 150.0
 
@@ -187,6 +189,7 @@ class FoodActivity : AppCompatActivity() {
         }
 
         btnTarePlate.setOnClickListener {
+            ActivatorActivity.bleManager?.sendCommand("TARA")
             val updates = mapOf(
                 "foodWeightGrams" to 0.0,
                 "foodPercent" to 0,

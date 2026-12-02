@@ -338,6 +338,7 @@ class MonitoringActivity : AppCompatActivity() {
         binding.tvPetName.setOnClickListener { showEditPetDialog() }
 
         binding.btnDispenseFood.setOnClickListener {
+            ActivatorActivity.bleManager?.sendCommand("DISPENSAR_COMIDA")
             binding.btnDispenseFood.isEnabled = false
             binding.btnDispenseFood.text = "Dispensando..."
 
@@ -367,6 +368,7 @@ class MonitoringActivity : AppCompatActivity() {
         }
 
         binding.btnDispenseWater.setOnClickListener {
+            ActivatorActivity.bleManager?.sendCommand("DISPENSAR_AGUA")
             binding.btnDispenseWater.isEnabled = false
             binding.btnDispenseWater.text = "Suministrando..."
 

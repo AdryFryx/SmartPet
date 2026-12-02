@@ -2,6 +2,9 @@ package com.example.smartpet.controller
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import com.example.smartpet.util.SmartPetBleManager
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -11,6 +14,7 @@ import com.example.smartpet.repository.SmartPetRepository
 import com.example.smartpet.util.NotificationHelper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
+
 
 class ActivatorActivity : AppCompatActivity() {
 
@@ -23,6 +27,10 @@ class ActivatorActivity : AppCompatActivity() {
     private var isApplyingRemoteState = false
     private var wasInsideSafeZoneLastTime = true
 
+    companion object {
+        var bleManager: SmartPetBleManager? = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -32,6 +40,14 @@ class ActivatorActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
         repository = SmartPetRepository()
         notificationHelper = NotificationHelper(this)
+        if (bleManager == null) {
+            val appCtx = applicationContext
+            bleManager = SmartPetBleManager(appCtx) { estado ->
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(appCtx, estado, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
 
         setupAccountInfo()
         setupListeners()
@@ -112,6 +128,7 @@ class ActivatorActivity : AppCompatActivity() {
         binding.rgChannel.setOnCheckedChangeListener { _, checkedId ->
             if (!isApplyingRemoteState && checkedId != -1) {
                 val mode = if (checkedId == binding.rbBluetooth.id) "BLE" else "WIFI"
+                if (mode == "BLE") bleManager?.startScanAndConnect() else bleManager?.disconnect()
                 repository.updatePetData(mapOf("connectionMode" to mode)).addOnSuccessListener {
                     Toast.makeText(this, "Modo de comunicación: $mode", Toast.LENGTH_SHORT).show()
                 }
